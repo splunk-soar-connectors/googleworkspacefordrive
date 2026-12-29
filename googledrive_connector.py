@@ -85,14 +85,18 @@ class GoogleDriveConnector(BaseConnector):
         login_email = config["login_email"]
 
         if not ph_utils.is_email(login_email):
-            return self.set_status(phantom.APP_ERROR, "Asset config 'login_email' failed validation")
+            return self.set_status(
+                phantom.APP_ERROR, "Asset config 'login_email' failed validation"
+            )
 
         self._login_email = login_email
 
         try:
             _username, _, self._domain = login_email.partition("@")
         except Exception as e:
-            return self.set_status(phantom.APP_ERROR, "Unable to extract domain from login_email", e)
+            return self.set_status(
+                phantom.APP_ERROR, "Unable to extract domain from login_email", e
+            )
 
         return phantom.APP_SUCCESS
 
@@ -103,15 +107,24 @@ class GoogleDriveConnector(BaseConnector):
     def _create_service(self, action_result, scopes, api_name, api_version, delegated_user=None):
         # first the credentials
         try:
-            credentials = service_account.Credentials.from_service_account_info(self._key_dict, scopes=scopes)
+            credentials = service_account.Credentials.from_service_account_info(
+                self._key_dict, scopes=scopes
+            )
         except Exception as e:
-            return RetVal2(action_result.set_status(phantom.APP_ERROR, "Unable to create load the key json", e))
+            return RetVal2(
+                action_result.set_status(phantom.APP_ERROR, "Unable to create load the key json", e)
+            )
 
         if delegated_user:
             try:
                 credentials = credentials.with_subject(delegated_user)
             except Exception as e:
-                return RetVal2(action_result.set_status(phantom.APP_ERROR, "Failed to create delegated credentials", e), None)
+                return RetVal2(
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Failed to create delegated credentials", e
+                    ),
+                    None,
+                )
 
         try:
             service = discovery.build(api_name, api_version, credentials=credentials)
@@ -138,14 +151,18 @@ class GoogleDriveConnector(BaseConnector):
         scopes = [GOOGLE_SCOPE_USER_READONLY]
 
         self.save_progress("Creating AdminSDK service object")
-        ret_val, service = self._create_service(action_result, scopes, "admin", "directory_v1", config["login_email"])
+        ret_val, service = self._create_service(
+            action_result, scopes, "admin", "directory_v1", config["login_email"]
+        )
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
             return ret_val
 
         self.save_progress(f"Getting list of users for domain: {self._domain}")
         try:
-            service.users().list(domain=self._domain, maxResults=1, orderBy="email", sortOrder="ASCENDING").execute()
+            service.users().list(
+                domain=self._domain, maxResults=1, orderBy="email", sortOrder="ASCENDING"
+            ).execute()
         except Exception as e:
             self.save_progress("Test Connectivity Failed")
             return action_result.set_status(phantom.APP_ERROR, "Failed to get users", e)
@@ -162,13 +179,20 @@ class GoogleDriveConnector(BaseConnector):
         login_email = config["login_email"]
 
         self.save_progress("Querying handle list users")
-        ret_val, service = self._create_service(action_result, scopes, "admin", "directory_v1", login_email)
+        ret_val, service = self._create_service(
+            action_result, scopes, "admin", "directory_v1", login_email
+        )
         if phantom.is_fail(ret_val):
             return ret_val
 
         max_users = param.get("max_items", 500)
 
-        kwargs = {"domain": self._domain, "maxResults": max_users, "orderBy": "email", "sortOrder": "ASCENDING"}
+        kwargs = {
+            "domain": self._domain,
+            "maxResults": max_users,
+            "orderBy": "email",
+            "sortOrder": "ASCENDING",
+        }
 
         page_token = param.get("next_page_token")
         if page_token:
@@ -193,7 +217,10 @@ class GoogleDriveConnector(BaseConnector):
             summary["next_page_token"] = next_page
 
         self.save_progress("Handle list users succeeded")
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved {} user{}".format(num_users, "" if num_users == 1 else "s"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS,
+            "Successfully retrieved {} user{}".format(num_users, "" if num_users == 1 else "s"),
+        )
 
     def _handle_list_files(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -227,17 +254,25 @@ class GoogleDriveConnector(BaseConnector):
             if corpora not in valid_corpora:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    "Invalid 'corpora' value. Allowed values are: {}".format(", ".join(valid_corpora)),
+                    "Invalid 'corpora' value. Allowed values are: {}".format(
+                        ", ".join(valid_corpora)
+                    ),
                 )
             kwargs.update({"corpora": corpora})
 
         drive_id = param.get("drive_id")
         if drive_id:
             if corpora != "drive":
-                return action_result.set_status(phantom.APP_ERROR, "Parameter 'drive_id' is only supported when 'corpora' is set to 'drive'")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Parameter 'drive_id' is only supported when 'corpora' is set to 'drive'",
+                )
             kwargs.update({"driveId": drive_id})
         elif corpora == "drive":
-            return action_result.set_status(phantom.APP_ERROR, "Missing required parameter 'drive_id' when 'corpora' is set to 'drive'")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Missing required parameter 'drive_id' when 'corpora' is set to 'drive'",
+            )
 
         includeItemsFromAllDrives = param.get("include_items_from_all_drives")
         if corpora in ("drive", "allDrives"):
@@ -273,7 +308,10 @@ class GoogleDriveConnector(BaseConnector):
             )
 
         self.save_progress("Handle list files succeeded")
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved {} file{}".format(num_files, "" if num_files == 1 else "s"))
+        return action_result.set_status(
+            phantom.APP_SUCCESS,
+            "Successfully retrieved {} file{}".format(num_files, "" if num_files == 1 else "s"),
+        )
 
     def _get_export_mime_type(self, action_result, service, mime_type, param):
         export_mime_type = param.get("mime_type")
@@ -287,9 +325,17 @@ class GoogleDriveConnector(BaseConnector):
         try:
             resp = service.about().get(fields="exportFormats").execute()
             if mime_type not in resp["exportFormats"]:
-                return RetVal2(action_result.set_status(phantom.APP_ERROR, f"A file with mime type {mime_type} cannot be downloaded.", None))
+                return RetVal2(
+                    action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"A file with mime type {mime_type} cannot be downloaded.",
+                        None,
+                    )
+                )
         except Exception as e:
-            return RetVal2(action_result.set_status(phantom.APP_ERROR, "Error getting export MIME types", e))
+            return RetVal2(
+                action_result.set_status(phantom.APP_ERROR, "Error getting export MIME types", e)
+            )
 
         return RetVal2(phantom.APP_SUCCESS, resp["exportFormats"][mime_type][0])
 
@@ -298,7 +344,9 @@ class GoogleDriveConnector(BaseConnector):
 
         if file_metadata["mimeType"].startswith("application/vnd.google-"):
             # We will need to export this type of file
-            ret_val, mime_type = self._get_export_mime_type(action_result, service, file_metadata["mimeType"], param)
+            ret_val, mime_type = self._get_export_mime_type(
+                action_result, service, file_metadata["mimeType"], param
+            )
             if phantom.is_fail(ret_val):
                 return ret_val
             try:
@@ -330,9 +378,13 @@ class GoogleDriveConnector(BaseConnector):
 
         file_name = param.get("file_name") or file_metadata["name"]
 
-        success, message, vault_id = ph_rules.vault_add(file_location=tmp.name, container=self.get_container_id(), file_name=file_name)
+        success, message, vault_id = ph_rules.vault_add(
+            file_location=tmp.name, container=self.get_container_id(), file_name=file_name
+        )
         if not success:
-            return action_result.set_status(phantom.APP_ERROR, f"Error adding file to vault: {message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error adding file to vault: {message}"
+            )
 
         action_result.update_summary({"vault_id": vault_id})
 
@@ -354,7 +406,11 @@ class GoogleDriveConnector(BaseConnector):
         supportsAllDrives = param.get("supports_all_drives")
 
         try:
-            file_metadata = service.files().get(fileId=file_id, fields=ALL_FILE_FIELDS, supportsAllDrives=supportsAllDrives).execute()
+            file_metadata = (
+                service.files()
+                .get(fileId=file_id, fields=ALL_FILE_FIELDS, supportsAllDrives=supportsAllDrives)
+                .execute()
+            )
         except Exception as e:
             error_message = str(e)
             self.debug_print(f"Exception message: {error_message}")
@@ -369,7 +425,10 @@ class GoogleDriveConnector(BaseConnector):
 
         self.save_progress("Handle get file succeeded")
         return action_result.set_status(
-            phantom.APP_SUCCESS, "Successfully retrieved file information{}".format(" and added to vault" if param.get("download_file") else "")
+            phantom.APP_SUCCESS,
+            "Successfully retrieved file information{}".format(
+                " and added to vault" if param.get("download_file") else ""
+            ),
         )
 
     def _convert_mime_types(self, file_metadata, mime_type):
@@ -394,7 +453,9 @@ class GoogleDriveConnector(BaseConnector):
 
         success, message, vault_file_metadata = ph_rules.vault_info(vault_id=vault_id)
         if not success:
-            return action_result.set_status(phantom.APP_ERROR, f"Error fetching the file from vault. Error details: {message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error fetching the file from vault. Error details: {message}"
+            )
         vault_file_metadata = next(iter(vault_file_metadata))
 
         mime_type = mime.from_file(vault_file_metadata["path"])
@@ -424,7 +485,16 @@ class GoogleDriveConnector(BaseConnector):
         media = MediaFileUpload(vault_file_metadata["path"], mimetype=mime_type)
 
         try:
-            resp = service.files().create(body=file_metadata, media_body=media, fields="id", supportsAllDrives=supportsAllDrives).execute()
+            resp = (
+                service.files()
+                .create(
+                    body=file_metadata,
+                    media_body=media,
+                    fields="id",
+                    supportsAllDrives=supportsAllDrives,
+                )
+                .execute()
+            )
         except Exception as e:
             error_message = str(e)
             self.debug_print(f"Exception message: {error_message}")
@@ -454,14 +524,20 @@ class GoogleDriveConnector(BaseConnector):
         supportsAllDrives = param.get("supports_all_drives")
 
         try:
-            resp = service.files().create(body=file_metadata, fields="id", supportsAllDrives=supportsAllDrives).execute()
+            resp = (
+                service.files()
+                .create(body=file_metadata, fields="id", supportsAllDrives=supportsAllDrives)
+                .execute()
+            )
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, "Error adding folder to drive", e)
 
         action_result.update_summary({"new_folder_id": resp["id"]})
 
         self.save_progress("Handle create folder succeeded")
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully added new folder to Drive")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully added new folder to Drive"
+        )
 
     def _handle_delete_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -478,16 +554,28 @@ class GoogleDriveConnector(BaseConnector):
         supportsAllDrives = param.get("supports_all_drives")
 
         try:
-            service.files().get(fileId=file_id, fields="id", supportsAllDrives=supportsAllDrives).execute()
+            service.files().get(
+                fileId=file_id, fields="id", supportsAllDrives=supportsAllDrives
+            ).execute()
         except HttpError as e:
             if e.resp.status == 404:
-                return action_result.set_status(phantom.APP_SUCCESS, "File doesn't exist or has already been deleted")
-            return action_result.set_status(phantom.APP_ERROR, "Error checking whether file exists", e)
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, "File doesn't exist or has already been deleted"
+                )
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error checking whether file exists", e
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Error checking whether file exists", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error checking whether file exists", e
+            )
 
         try:
-            _ = service.files().delete(fileId=file_id, supportsAllDrives=supportsAllDrives).execute()
+            _ = (
+                service.files()
+                .delete(fileId=file_id, supportsAllDrives=supportsAllDrives)
+                .execute()
+            )
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, "Error deleting file", e)
 
@@ -514,7 +602,9 @@ class GoogleDriveConnector(BaseConnector):
         if new_name is not None:
             new_name = new_name.strip()
             if not new_name:
-                return action_result.set_status(phantom.APP_ERROR, "Parameter 'new_name' cannot be empty")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Parameter 'new_name' cannot be empty"
+                )
             file_metadata["name"] = new_name
 
         file_id = param["file_id"]
@@ -555,11 +645,15 @@ class GoogleDriveConnector(BaseConnector):
 
         new_name = param.get("new_name")
         if new_name is None:
-            return action_result.set_status(phantom.APP_ERROR, "Missing required parameter 'new_name'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Missing required parameter 'new_name'"
+            )
 
         new_name = new_name.strip()
         if not new_name:
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'new_name' cannot be empty")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'new_name' cannot be empty"
+            )
 
         file_metadata["name"] = new_name
 
@@ -596,20 +690,30 @@ class GoogleDriveConnector(BaseConnector):
 
         new_parent_id = param.get("new_parent_id")
         if new_parent_id is None:
-            return action_result.set_status(phantom.APP_ERROR, "Missing required parameter 'new_parent_id'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Missing required parameter 'new_parent_id'"
+            )
 
         new_parent_id = new_parent_id.strip()
         if not new_parent_id:
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'new_parent_id' cannot be empty")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'new_parent_id' cannot be empty"
+            )
 
         file_id = param["file_id"]
 
         supportsAllDrives = param.get("supports_all_drives")
 
         try:
-            file_metadata = service.files().get(fileId=file_id, fields="parents", supportsAllDrives=supportsAllDrives).execute()
+            file_metadata = (
+                service.files()
+                .get(fileId=file_id, fields="parents", supportsAllDrives=supportsAllDrives)
+                .execute()
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Error retrieving current file parents", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error retrieving current file parents", e
+            )
 
         remove_parent_ids = file_metadata.get("parents", [])
         remove_parent_id = ",".join(remove_parent_ids)
@@ -652,7 +756,9 @@ class GoogleDriveConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "Failed to get file data", e)
 
         action_result.add_data(file_data)
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved file information")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved file information"
+        )
 
     def _handle_get_spreadsheet(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -669,13 +775,22 @@ class GoogleDriveConnector(BaseConnector):
             return ret_val
 
         try:
-            sheet_values = service.spreadsheets().values().get(spreadsheetId=file_id, range=range_values).execute()
+            sheet_values = (
+                service.spreadsheets()
+                .values()
+                .get(spreadsheetId=file_id, range=range_values)
+                .execute()
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Failed to get spreadsheet values", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to get spreadsheet values", e
+            )
 
         action_result.add_data(sheet_values)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved Spreadsheet values information")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved Spreadsheet values information"
+        )
 
     def _handle_update_spreadsheet(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -690,7 +805,9 @@ class GoogleDriveConnector(BaseConnector):
         try:
             values = json.loads(param.get("values"))
         except (TypeError, json.JSONDecodeError) as e:
-            return action_result.set_status(phantom.APP_ERROR, "Invalid or missing 'values' parameter", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Invalid or missing 'values' parameter", e
+            )
 
         ret_val, service = self._create_service(action_result, scopes, "sheets", "v4", login_email)
         if phantom.is_fail(ret_val):
@@ -710,9 +827,13 @@ class GoogleDriveConnector(BaseConnector):
                 .execute()
             )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Failed to update spreadsheet values", e)
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to update spreadsheet values", e
+            )
         action_result.add_data(response)
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully updated Spreadsheet values information")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully updated Spreadsheet values information"
+        )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -777,7 +898,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -809,7 +932,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platfrom. Error: {e!s}")
