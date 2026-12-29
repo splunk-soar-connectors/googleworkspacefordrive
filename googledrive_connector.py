@@ -38,7 +38,6 @@ from phantom_common import paths
 
 from googledrive_consts import *
 
-
 init_path = "{}/dependencies/google/__init__.py".format(  # noqa
     os.path.dirname(os.path.abspath(__file__))
 )
