@@ -36,7 +36,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 from phantom_common import paths
 
-from googledrive_consts import *
+import googledrive_consts as consts
 
 init_path = "{}/dependencies/google/__init__.py".format(  # noqa
     os.path.dirname(os.path.abspath(__file__))
@@ -147,7 +147,7 @@ class GoogleDriveConnector(BaseConnector):
         config = self.get_config()
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        scopes = [GOOGLE_SCOPE_USER_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_USER_READONLY]
 
         self.save_progress("Creating AdminSDK service object")
         ret_val, service = self._create_service(
@@ -173,7 +173,7 @@ class GoogleDriveConnector(BaseConnector):
         config = self.get_config()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_USER_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_USER_READONLY]
 
         login_email = config["login_email"]
 
@@ -223,7 +223,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_list_files(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE_READONLY]
 
         login_email = param.get("email", self._login_email)
         max_results = int(param.get("max_results", 500))
@@ -233,7 +233,7 @@ class GoogleDriveConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return ret_val
 
-        kwargs = {"orderBy": "name", "pageSize": max_results, "fields": LIST_RESP_FIELDS}
+        kwargs = {"orderBy": "name", "pageSize": max_results, "fields": consts.LIST_RESP_FIELDS}
 
         query = param.get("query")
         if query:
@@ -317,7 +317,7 @@ class GoogleDriveConnector(BaseConnector):
         if export_mime_type:
             return RetVal2(phantom.APP_SUCCESS, export_mime_type)
 
-        export_mime_type = EXPORT_TYPE_MAPPINGS.get(mime_type)
+        export_mime_type = consts.EXPORT_TYPE_MAPPINGS.get(mime_type)
         if export_mime_type:
             return RetVal2(phantom.APP_SUCCESS, export_mime_type)
 
@@ -391,7 +391,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_get_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE_READONLY]
 
         login_email = param.get("email", self._login_email)
 
@@ -407,7 +407,11 @@ class GoogleDriveConnector(BaseConnector):
         try:
             file_metadata = (
                 service.files()
-                .get(fileId=file_id, fields=ALL_FILE_FIELDS, supportsAllDrives=supportsAllDrives)
+                .get(
+                    fileId=file_id,
+                    fields=consts.ALL_FILE_FIELDS,
+                    supportsAllDrives=supportsAllDrives,
+                )
                 .execute()
             )
         except Exception as e:
@@ -431,13 +435,13 @@ class GoogleDriveConnector(BaseConnector):
         )
 
     def _convert_mime_types(self, file_metadata, mime_type):
-        updated_mime_type = MIME_TYPE_MAPPINGS.get(mime_type)
+        updated_mime_type = consts.MIME_TYPE_MAPPINGS.get(mime_type)
         if updated_mime_type:
             file_metadata["mimeType"] = updated_mime_type
 
     def _handle_create_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
 
         login_email = param.get("email", self._login_email)
 
@@ -471,7 +475,7 @@ class GoogleDriveConnector(BaseConnector):
         if dest_mime_type:
             file_metadata["mimeType"] = dest_mime_type
         elif param.get("convert", True):
-            updated_mime_type = MIME_TYPE_MAPPINGS.get(mime_type)
+            updated_mime_type = consts.MIME_TYPE_MAPPINGS.get(mime_type)
             if updated_mime_type:
                 file_metadata["mimeType"] = updated_mime_type
 
@@ -506,7 +510,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_create_folder(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
         login_email = param.get("email", self._login_email)
 
         self.save_progress("Querying handle create folder")
@@ -540,7 +544,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_delete_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
         login_email = param.get("email", self._login_email)
 
         file_id = param["id"]
@@ -583,7 +587,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_copy_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
         login_email = param.get("email", self._login_email)
 
         self.save_progress("Querying handle copy file")
@@ -633,7 +637,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_rename_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
         login_email = param.get("email", self._login_email)
 
         ret_val, service = self._create_service(action_result, scopes, "drive", "v3", login_email)
@@ -680,7 +684,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_move_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DRIVE]
+        scopes = [consts.GOOGLE_SCOPE_DRIVE]
         login_email = param.get("email", self._login_email)
 
         ret_val, service = self._create_service(action_result, scopes, "drive", "v3", login_email)
@@ -737,7 +741,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_read_file(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_DOCUMENTS_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_DOCUMENTS_READONLY]
 
         login_email = param.get("email", self._login_email)
 
@@ -761,7 +765,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_get_spreadsheet(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_SPREADSHEETS_READONLY]
+        scopes = [consts.GOOGLE_SCOPE_SPREADSHEETS_READONLY]
 
         login_email = param.get("email", self._login_email)
 
@@ -793,7 +797,7 @@ class GoogleDriveConnector(BaseConnector):
 
     def _handle_update_spreadsheet(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        scopes = [GOOGLE_SCOPE_SPREADSHEETS]
+        scopes = [consts.GOOGLE_SCOPE_SPREADSHEETS]
 
         login_email = param.get("email", self._login_email)
 
@@ -918,7 +922,7 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -936,7 +940,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
