@@ -11,14 +11,14 @@
     "publisher": "Splunk",
     "license": "Copyright (c) 2018-2026 Splunk Inc.",
     "app_version": "2.4.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "latest_tested_versions": [
         "Cloud, July 2023"
     ],
     "utctime_updated": "2026-12-30T05:38:00.319226Z",
     "package_name": "phantom_googledrive",
     "main_module": "googledrive_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
     "configuration": {
@@ -2745,67 +2745,6 @@
             {
                 "module": "typing_extensions",
                 "input_file": "wheels/py3/typing_extensions-4.16.0-py3-none-any.whl"
-            },
-            {
-                "module": "uritemplate",
-                "input_file": "wheels/shared/uritemplate-3.0.1-py2.py3-none-any.whl"
-            }
-        ]
-    },
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "cachetools",
-                "input_file": "wheels/py3/cachetools-6.2.1-py3-none-any.whl"
-            },
-            {
-                "module": "google_api_core",
-                "input_file": "wheels/py3/google_api_core-2.30.3-py3-none-any.whl"
-            },
-            {
-                "module": "google_api_python_client",
-                "input_file": "wheels/py3/google_api_python_client-2.184.0-py3-none-any.whl"
-            },
-            {
-                "module": "google_auth",
-                "input_file": "wheels/shared/google_auth-2.41.1-py2.py3-none-any.whl"
-            },
-            {
-                "module": "google_auth_httplib2",
-                "input_file": "wheels/shared/google_auth_httplib2-0.2.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "googleapis_common_protos",
-                "input_file": "wheels/py3/googleapis_common_protos-1.75.0-py3-none-any.whl"
-            },
-            {
-                "module": "httplib2",
-                "input_file": "wheels/py3/httplib2-0.32.0-py3-none-any.whl"
-            },
-            {
-                "module": "proto_plus",
-                "input_file": "wheels/py3/proto_plus-1.27.2-py3-none-any.whl"
-            },
-            {
-                "module": "protobuf",
-                "input_file": "wheels/py39/protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
-                "input_file_aarch64": "wheels/py39/protobuf-6.33.6-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
-            },
-            {
-                "module": "pyasn1",
-                "input_file": "wheels/shared/pyasn1-0.4.8-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pyasn1_modules",
-                "input_file": "wheels/shared/pyasn1_modules-0.2.8-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pyparsing",
-                "input_file": "wheels/py3/pyparsing-3.3.2-py3-none-any.whl"
-            },
-            {
-                "module": "rsa",
-                "input_file": "wheels/py3/rsa-4.9-py3-none-any.whl"
             },
             {
                 "module": "uritemplate",
