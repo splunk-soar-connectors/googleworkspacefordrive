@@ -43,7 +43,7 @@ init_path = "{}/dependencies/google/__init__.py".format(  # noqa
 )
 try:
     open(init_path, "a+").close()
-except:
+except BaseException:
     pass
 
 
@@ -51,7 +51,7 @@ except:
 # and _also_ debug the connector as a script via pudb
 try:
     argv_temp = list(sys.argv)
-except:
+except BaseException:
     pass
 sys.argv = [""]
 
