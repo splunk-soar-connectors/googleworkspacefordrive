@@ -1,4 +1,4 @@
-# File: googledrive_views.py
+# This source file is googledrive_views.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
